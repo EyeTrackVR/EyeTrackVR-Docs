@@ -13,7 +13,7 @@ hero:
   name: 'EyeTrack<span class="brand-vr">VR</span> Docs'
   text: Source First and affordable VR eye tracking.
   image:
-    light: /logo_dark.png
+    light: /logo_no_bg.png
     dark: /logo_no_bg.png
     alt: ETVR logo
   tagline: For Social VR Games via OSC and UDP protocol.

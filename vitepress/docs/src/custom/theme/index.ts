@@ -5,7 +5,7 @@
 
 const theme = {
   logo: {
-    light: "/logo_dark.png",
+    light: "/logo_no_bg.png",
     dark: "/logo_no_bg.png",
     alt: "EyeTrackVR Logo",
   },

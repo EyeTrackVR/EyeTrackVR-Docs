@@ -57,12 +57,66 @@ function setupFrostedGlow() {
     })
 }
 
+/**
+ * The home page's ambient light leans toward the cursor, easing in and out so
+ * it feels alive rather than attached. Ported from the landing page's
+ * script.js. It only writes --glow-x / --glow-y on <html>; the CSS in
+ * src/styles/theme.css does the rest and only on the home page, so documentation
+ * pages never pay for it.
+ */
+function setupBloom() {
+    if (!window.matchMedia('(pointer: fine)').matches) {
+        return
+    }
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const root = document.documentElement
+    const reach = 90
+    let targetX = 0
+    let targetY = 0
+    let x = 0
+    let y = 0
+    let x2 = 0
+    let y2 = 0
+    let frame = 0
+
+    const settle = () => {
+        x += (targetX - x) * 0.04
+        y += (targetY - y) * 0.04
+        // A second light trails the first the other way, more slowly, so the
+        // response has two speeds.
+        x2 += (-targetX * 0.6 - x2) * 0.015
+        y2 += (-targetY * 0.6 - y2) * 0.015
+        root.style.setProperty('--glow-x', `${x.toFixed(1)}px`)
+        root.style.setProperty('--glow-y', `${y.toFixed(1)}px`)
+        root.style.setProperty('--glow2-x', `${x2.toFixed(1)}px`)
+        root.style.setProperty('--glow2-y', `${y2.toFixed(1)}px`)
+        const unsettled =
+            Math.abs(targetX - x) +
+            Math.abs(targetY - y) +
+            Math.abs(-targetX * 0.6 - x2) +
+            Math.abs(-targetY * 0.6 - y2)
+        frame = unsettled > 0.1 ? requestAnimationFrame(settle) : 0
+    }
+
+    window.addEventListener('pointermove', (event) => {
+        if (reducedMotion.matches || !document.querySelector('.VPHome')) {
+            return
+        }
+        targetX = (event.clientX / window.innerWidth - 0.5) * 2 * reach
+        targetY = (event.clientY / window.innerHeight - 0.5) * 2 * reach
+        if (!frame) {
+            frame = requestAnimationFrame(settle)
+        }
+    })
+}
+
 const CustomTheme = {
     ...DefaultTheme,
     enhanceApp(ctx) {
         DefaultTheme.enhanceApp?.(ctx)
         if (inBrowser) {
             setupFrostedGlow()
+            setupBloom()
         }
     },
     setup() {

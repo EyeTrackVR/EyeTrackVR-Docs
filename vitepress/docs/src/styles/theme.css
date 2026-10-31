@@ -7,7 +7,8 @@
  * The palette and type below are shared with the EyeTrackVR landing page
  * (https://github.com/EyeTrackVR/ETVR-Landing-Page) so the docs read as the
  * same product: Inter for text, IBM Plex Mono for code, and the #b5a0ee accent
- * on a near-black #09090c / #111115 surface.
+ * on a near-black that leans slightly purple (#0b0a10) with softened text, which
+ * is easier on OLED screens than pure black and white.
  */
 
 /**
@@ -18,17 +19,17 @@
   /* Straight from the landing page :root */
   --etvr-accent: #b5a0ee;
   --etvr-accent-hi: #c7b1f5;
-  --etvr-ink: #09090c;
-  --etvr-bg: #09090c;
-  --etvr-surface: #111115;
-  --etvr-surface-hi: #17171d;
-  --etvr-line: #2b2b32;
-  /* Hairline once a frosted surface is hovered (landing page uses #55535f). */
+  --etvr-ink: #0b0a10;
+  --etvr-bg: #0b0a10;
+  --etvr-surface: #13111a;
+  --etvr-surface-hi: #1d1a27;
+  --etvr-line: #3b3846;
+  /* Hairline once a frosted surface is hovered (landing page uses #6e6b7b). */
   --etvr-line-hi: #a9a3c4;
-  /* The landing page's pointer highlight: rgba(188, 161, 255, .1). */
-  --etvr-glow: rgba(188, 161, 255, 0.1);
-  --etvr-text: #f2f0f5;
-  --etvr-muted: #99979f;
+  /* The landing page's pointer highlight: rgba(188, 161, 255, .16). */
+  --etvr-glow: rgba(188, 161, 255, 0.16);
+  --etvr-text: #ece8f4;
+  --etvr-muted: #b4b2bb;
 
   /* The landing accent is too light to use as text on white (2.3:1), so the
    * light theme uses a darkened version of the same hue. Both clear 4.5:1. */
@@ -113,11 +114,11 @@
 
   --vp-c-text-1: var(--etvr-text);
   --vp-c-text-2: var(--etvr-muted);
-  --vp-c-text-3: #6f6d77;
+  --vp-c-text-3: #8f8c99;
 
   --vp-c-border: var(--etvr-line);
-  --etvr-line-hi: #55535f;
-  --vp-c-divider: #232329;
+  --etvr-line-hi: #6e6b7b;
+  --vp-c-divider: rgba(255, 255, 255, 0.15);
   --vp-c-gutter: var(--etvr-bg);
 
   --vp-c-brand-1: var(--etvr-accent);
@@ -173,10 +174,10 @@
   --vp-button-alt-border: var(--etvr-line);
   --vp-button-alt-text: var(--etvr-text);
   --vp-button-alt-bg: var(--etvr-surface);
-  --vp-button-alt-hover-border: #55535f;
+  --vp-button-alt-hover-border: var(--etvr-line-hi);
   --vp-button-alt-hover-text: var(--etvr-text);
   --vp-button-alt-hover-bg: var(--etvr-surface-hi);
-  --vp-button-alt-active-border: #55535f;
+  --vp-button-alt-active-border: var(--etvr-line-hi);
   --vp-button-alt-active-text: var(--etvr-text);
   --vp-button-alt-active-bg: var(--etvr-surface-hi);
 }
@@ -216,15 +217,33 @@
   fill: none !important;
 }
 
-/* VPFeature wraps a string icon in a 48px tinted plate; the landing page shows
- * a bare line icon on the tile, so drop the plate. */
+/* VPFeature wraps a string icon in a 48px plate. The landing page's feature
+ * cards use the same idea: a square, hairline-bordered tile with a faint accent
+ * tint, so the plate is kept and restyled to match. */
 .VPFeature .icon {
-  display: inline-flex !important;
-  align-self: flex-start;
-  justify-content: flex-start !important;
-  width: auto !important;
-  height: auto !important;
-  background-color: transparent !important;
+  display: grid !important;
+  place-items: center;
+  width: 48px !important;
+  height: 48px !important;
+  margin-bottom: 24px !important;
+  border: 1px solid rgba(111, 91, 214, 0.35);
+  background-color: var(--vp-c-brand-soft) !important;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.dark .VPFeature .icon {
+  border-color: #4b3d63;
+  background-color: rgba(181, 160, 238, 0.06) !important;
+}
+
+html:not(.dark) .VPFeature:hover .icon {
+  border-color: rgba(111, 91, 214, 0.55);
+  background-color: rgba(111, 91, 214, 0.16) !important;
+}
+
+.dark .VPFeature:hover .icon {
+  border-color: #66548a;
+  background-color: rgba(181, 160, 238, 0.09) !important;
 }
 
 /**
@@ -241,6 +260,37 @@
   /* No glow behind the hero logo - the mark stands on its own. */
   --vp-home-hero-image-background-image: none;
   --vp-home-hero-image-filter: none;
+}
+
+/**
+ * Component: Nav bar
+ *
+ * The landing page header is translucent with a 20px backdrop blur and a
+ * hairline, so content and the home page lights show through it as you scroll.
+ * It is the same at every scroll position: VitePress leaves the bar bare at the
+ * top and swaps in a solid page-coloured one once you scroll, which made the
+ * frosted bar pop in. Its two layers (the bar and .content-body) and its
+ * page-coloured border are all re-done here, and the inner layer is cleared so
+ * the two do not stack into something darker.
+ * -------------------------------------------------------------------------- */
+
+:root {
+  --vp-nav-bg-color: rgba(255, 255, 255, 0.72);
+}
+
+.dark {
+  --vp-nav-bg-color: rgba(11, 10, 16, 0.72);
+}
+
+.VPNavBar {
+  background-color: var(--vp-nav-bg-color) !important;
+  border-bottom-color: var(--vp-c-divider) !important;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+.VPNavBar .content-body {
+  background-color: transparent !important;
 }
 
 /**
@@ -266,11 +316,11 @@
   -webkit-text-fill-color: var(--etvr-accent);
 }
 
-/* In light mode the mark sits on a plate of --etvr-surface-hi, the same grey as
- * the alt buttons and soft surfaces. A hairline in the shared line colour stops
- * the square from floating on the white page. */
-html:not(.dark) .VPHero .image-src {
-  border: 1px solid var(--vp-c-border);
+/* In light mode the transparent white mark is tinted to the logo's own charcoal
+ * (#242424, the plate colour of logo_light.png) instead of sitting on a black
+ * square, so it stands on the page like it does in dark mode. */
+html:not(.dark) .VPImage.light[src$='logo_no_bg.png'] {
+  filter: brightness(0) invert(0.14);
 }
 
 /* VitePress drives the hero name and its subtitle from a single rule (both
@@ -320,14 +370,14 @@ html:not(.dark) .VPHero .image-src {
   justify-content: center;
   gap: 26px;
   border-radius: 0 !important;
-  min-height: 50px;
-  padding: 12px 22px !important;
-  font-size: 12px !important;
+  min-height: 52px;
+  padding: 12px 24px !important;
+  font-size: 14px !important;
   font-weight: 600 !important;
   line-height: 1.5 !important;
 }
 
-/* The landing page's primary action ends in a thin arrow (`icons.svg#arrow`).
+/* The landing page's primary action ends in a thin arrow (`icons.svg#arrow`, Lucide's arrow-right).
  * Hero actions have no icon slot, so it is masked in and painted with the
  * label colour. */
 .VPHero .VPButton.brand::after {
@@ -336,16 +386,80 @@ html:not(.dark) .VPHero .image-src {
   width: 18px;
   height: 18px;
   background-color: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16m-6-6 6 6-6 6'/%3E%3C/svg%3E")
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E")
     no-repeat center / contain;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h16m-6-6 6 6-6 6'/%3E%3C/svg%3E")
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E")
     no-repeat center / contain;
 }
 
-/* Home feature tiles */
+/* Home feature cards: a hairline frame, even 32px padding all round, and no
+ * fill so the home page's ambient light shows through them. */
 .VPFeature {
+  position: relative;
+  isolation: isolate;
   border: 1px solid var(--vp-c-divider) !important;
   border-radius: 0 !important;
+  background-color: transparent !important;
+}
+
+.dark .VPFeature {
+  border-color: var(--etvr-line) !important;
+}
+
+.VPFeature .box {
+  padding: 32px !important;
+}
+
+/* Card text a size up from VitePress's 14px so it reads like the landing page. */
+.VPFeature .title {
+  font-size: 18px !important;
+  line-height: 1.4 !important;
+  letter-spacing: -0.3px;
+}
+
+.VPFeature .details {
+  padding-top: 8px !important;
+  font-size: 15px !important;
+  line-height: 1.7 !important;
+  color: var(--vp-c-text-2) !important;
+}
+
+/* Hover is quiet: a faint wash rising from the bottom edge. Nothing follows the
+ * cursor, so the cards do not read as buttons. */
+.VPFeature::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(to top, rgba(181, 160, 238, 0.07), transparent 70%);
+  transition: opacity 0.6s ease;
+}
+
+html:not(.dark) .VPFeature::before {
+  background: linear-gradient(to top, rgba(111, 91, 214, 0.08), transparent 70%);
+}
+
+.VPFeature:hover::before {
+  opacity: 1;
+}
+
+/* Each icon reacts in its own small way; the default is a gentle lift. */
+.VPFeature .etvr-icon {
+  transition: transform 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.VPFeature:hover .etvr-icon {
+  transform: translateY(-2px);
+}
+
+.VPFeature:hover .etvr-icon:has(use[href$='#code']) {
+  transform: scaleX(1.2);
+}
+
+.VPFeature:hover .etvr-icon:has(use[href$='#headset']) {
+  transform: rotate(-6deg) translateY(-1px);
 }
 
 .VPFeature .icon {
@@ -501,4 +615,181 @@ html:not(.dark) .VPHero .image-src {
 .dark ::selection {
   background: var(--etvr-accent);
   color: var(--etvr-ink);
+}
+
+/**
+ * Home page: light and grain tokens
+ *
+ * Dark is the landing page's purple glow. Light keeps the same three lights as
+ * pale lavender washes on white, with a dark-ink grain, so the page still feels
+ * alive instead of flat.
+ * -------------------------------------------------------------------------- */
+
+:root {
+  --etvr-bloom-1: radial-gradient(closest-side, rgba(140, 100, 235, 0.22), rgba(140, 100, 235, 0.06) 62%, transparent);
+  --etvr-bloom-2: radial-gradient(closest-side, rgba(190, 120, 230, 0.16), rgba(190, 120, 230, 0.045) 60%, transparent);
+  --etvr-bloom-3: radial-gradient(closest-side, rgba(100, 90, 230, 0.14), rgba(100, 90, 230, 0.04) 60%, transparent);
+  --etvr-grain-opacity: 0.05;
+  --etvr-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 0 0 0 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.dark {
+  --etvr-bloom-1: radial-gradient(closest-side, rgba(140, 100, 235, 0.3), rgba(140, 100, 235, 0.08) 62%, transparent);
+  --etvr-bloom-2: radial-gradient(closest-side, rgba(190, 120, 230, 0.17), rgba(190, 120, 230, 0.05) 60%, transparent);
+  --etvr-bloom-3: radial-gradient(closest-side, rgba(100, 90, 230, 0.17), rgba(100, 90, 230, 0.05) 60%, transparent);
+  --etvr-grain-opacity: 0.04;
+  --etvr-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.4 0 0 0 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/**
+ * Home page: ambient light, grain and entrance
+ *
+ * Ported from the landing page. Three soft purple lights drift and breathe behind the home
+ * page, the main one leans toward the cursor and a second trails it more slowly (--glow-x / --glow-y are written
+ * by the pointer handler in .vitepress/theme/index.ts). It works in both
+ * themes, is transform only, and never appears on documentation pages, which stay plain for
+ * reading.
+ * -------------------------------------------------------------------------- */
+
+.VPHome::before,
+.VPHome::after,
+html:has(.VPHome)::before,
+html:has(.VPHome)::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.VPHome::before,
+.VPHome::after,
+html:has(.VPHome)::before {
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.VPHome::before {
+  width: 78vmax;
+  height: 78vmax;
+  top: -34vmax;
+  left: -22vmax;
+  background: var(--etvr-bloom-1);
+  translate: var(--glow-x, 0) var(--glow-y, 0);
+}
+
+.VPHome::after {
+  width: 64vmax;
+  height: 64vmax;
+  top: 8vh;
+  right: -28vmax;
+  background: var(--etvr-bloom-2);
+  translate: var(--glow2-x, 0px) var(--glow2-y, 0px);
+}
+
+html:has(.VPHome)::before {
+  width: 56vmax;
+  height: 56vmax;
+  bottom: -30vmax;
+  left: 18vw;
+  background: var(--etvr-bloom-3);
+}
+
+/* A faint static film grain over the lights dithers their gradients, which hides
+ * the banding 8-bit screens show in soft glows. Light ink on dark, dark ink on
+ * light. */
+html:has(.VPHome)::after {
+  inset: 0;
+  opacity: var(--etvr-grain-opacity);
+  background: var(--etvr-grain);
+}
+
+/* The footer paints its own solid background, which would cut the lights off at
+ * the bottom of the page. On the home page it is left clear so they run all the
+ * way down, with the landing page's hairline above it. */
+html:has(.VPHome) .VPFooter {
+  background-color: transparent;
+  border-top-color: var(--vp-c-divider);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .VPHome::before {
+    animation: etvr-drift-a 34s ease-in-out infinite alternate, etvr-breathe 13s ease-in-out infinite alternate;
+  }
+
+  .VPHome::after {
+    animation: etvr-drift-b 46s ease-in-out infinite alternate, etvr-breathe 19s ease-in-out infinite alternate-reverse;
+  }
+
+  html:has(.VPHome)::before {
+    animation: etvr-drift-c 58s ease-in-out infinite alternate, etvr-breathe 23s ease-in-out infinite alternate;
+  }
+
+  /* The hero settles in piece by piece on a long, soft ease. */
+  .VPHero .name,
+  .VPHero .text,
+  .VPHero .tagline,
+  .VPHero .actions,
+  .VPHero .image {
+    animation: etvr-settle 1s cubic-bezier(0.2, 0.8, 0.25, 1) both;
+  }
+
+  .VPHero .text {
+    animation-delay: 0.12s;
+  }
+
+  .VPHero .tagline {
+    animation-delay: 0.18s;
+  }
+
+  .VPHero .actions {
+    animation-delay: 0.26s;
+  }
+
+  .VPHero .image {
+    animation-delay: 0.3s;
+  }
+
+  /* Lower sections ease in as they scroll into view. Browsers without
+   * scroll-driven animation just show them. */
+  @supports (animation-timeline: view()) {
+    .VPFeatures {
+      animation: etvr-settle ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@keyframes etvr-settle {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes etvr-breathe {
+  from { opacity: 0.78; scale: 1; }
+  to { opacity: 1; scale: 1.08; }
+}
+
+@keyframes etvr-drift-a {
+  0% { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
+  50% { transform: translate3d(7vw, 5vh, 0) scale(1.12, 0.92) rotate(18deg); }
+  100% { transform: translate3d(2vw, 11vh, 0) scale(0.94, 1.1) rotate(-12deg); }
+}
+
+@keyframes etvr-drift-b {
+  0% { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
+  50% { transform: translate3d(-9vw, 8vh, 0) scale(0.9, 1.14) rotate(-22deg); }
+  100% { transform: translate3d(-3vw, -6vh, 0) scale(1.1, 0.95) rotate(14deg); }
+}
+
+@keyframes etvr-drift-c {
+  0% { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
+  50% { transform: translate3d(10vw, -7vh, 0) scale(1.15, 0.9) rotate(26deg); }
+  100% { transform: translate3d(-6vw, -3vh, 0) scale(0.92, 1.08) rotate(-16deg); }
 }
