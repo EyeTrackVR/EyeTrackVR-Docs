@@ -59,6 +59,10 @@ Community: https://discord.gg/kkXYbVykZX
 ## Software Guide
 
 - [Build the ETVR App from Source](https://docs.eyetrackvr.dev/software_guide/build_software): How to build the EyeTrackVR app from source, including the toolchain, dependencies and build steps for each platform.
-- [Install and Set Up the ETVR App](https://docs.eyetrackvr.dev/software_guide/eyetrackvr_app_guide): How to download, install and calibrate the EyeTrackVR desktop app, and how to tune tracking for your eyes and lighting.
+- [Install and Set Up the ETVR App](https://docs.eyetrackvr.dev/software_guide/eyetrackvr_app_guide): Install EyeTrackVR, set up your cameras and calibrate your eye tracking.
 - [OSC Recenter and Recalibrate in VRChat](https://docs.eyetrackvr.dev/software_guide/osc_setup): Set up VRChat OSC so you can recenter and recalibrate EyeTrackVR eye tracking from inside the game without touching the app.
 - [VRCFT ETVR Tracking Module](https://docs.eyetrackvr.dev/software_guide/VRCFT_tracking_module): How to use the VRCFT EyeTrackVR module to feed eye tracking into VRChat through VRCFT instead of the OSC pathway.
+
+## software_guide
+
+- [EyeTrackVR App Setup (0.2.x)](https://docs.eyetrackvr.dev/software_guide/eyetrackvr_app_legacy): Manual camera setup and calibration for EyeTrackVR 0.2.x.
