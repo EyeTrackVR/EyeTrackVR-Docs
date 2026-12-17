@@ -1,165 +1,55 @@
 ---
 title: Install and Set Up the ETVR App
-description: How to download, install and calibrate the EyeTrackVR desktop app, and how to tune tracking for your eyes and lighting.
+description: Install EyeTrackVR, set up your cameras and calibrate your eye tracking.
 ---
 
 <script setup>
-import Alerts from '../../vue/alerts/Alerts.vue'
-import CheckList from '../../vue/CheckBoxList.vue'
 import ImageCard from '../../vue/images/ImageComponent.vue'
 import { image_settings } from '../../static/image_settings'
-import { alerts } from '../../static/alerts'
-import { Requirements } from '../../static/app_build_requirements'
 </script>
 
-# How to install, run and adjust the EyeTrackVR app. {.text-[var(--font-accent)]}
+# How to install and set up the EyeTrackVR app. {.text-[var(--font-accent)]}
 
-### Step 1: Download the EyeTrackVR Installer and install the EyeTrackVR app
+This guide is for EyeTrackVR 0.3.0 and newer.
 
-Go to the latest [GitHub release here](https://github.com/EyeTrackVR/EyeTrackVR/releases/latest) and download the Setup.exe file.
+## Step 1: Install the EyeTrackVR app
 
-Follow the prompts and the app should be installed.
+Go to the latest [GitHub release](https://github.com/EyeTrackVR/EyeTrackVR/releases/latest) and download the build for your device.
 
-## Step 2: Run the EyeTrackVR app
+- **Windows:** Run the Setup.exe installer and follow the prompts.
+- **Desktop Linux (x86-64):** Extract the Linux archive, then run `./install.sh` from the extracted folder.
+- **Steam Frame:** Import the Steam Frame ZIP into [FrameDrop](https://framedropvr.com/how-to). Open EyeTrackVR from your Steam library on the headset.
 
-If the `Create Desktop Shortcut` option was checked you should see an icon on your desktop, double click it to run.
+The Quest APK is a companion for forwarding external eye cameras to the desktop app. Sideload it onto your Quest using ADB or SideQuest. You'll still need the desktop app on your PC.
 
-You then should be greeted with a GUI that looks like this:
-<ImageCard :options="image_settings.eyetrack_vr_guide_three"/>
+## Step 2: Set up your cameras
 
-## Step 3: Getting familiar with settings and terminology
+The setup wizard opens on first launch. To open it again, go to **Tracking** and press **Setup wizard**.
 
-Let's go over some basic terminology you will find in the app.
+Choose your language and headset. Pick **EyeTrackVR Setup** if you use one separate camera per eye, or just one camera. Choose **Bigscreen Beyond** for the Beyond 2e, or **PSVR2 / Other Commercial** for a supported camera that shows both eyes in one image.
 
-Starting from the top:
+On **Connect your cameras**, pick the source for each eye, or the single source for a camera that shows both. If you only use one camera with EyeTrackVR Setup, leave the other eye set to **Not used**.
 
-### `Right eye`
+<ImageCard :options="image_settings.eyetrack_vr_030_camera_setup"/>
 
-Shows the right eye feed and settings only.
+- If a USB camera doesn't show up, check the cable and press **Rescan**. For Wi-Fi cameras, make sure they're on the same network as your PC.
+- If you know the camera address, you can type it in. You can also enter a serial port or USB camera number.
+- If you're using the Quest companion, open it on the headset, choose a PC mode, then press **Rescan** on your PC.
 
-### `Left eye`
+On **Turn the cameras**, check that each preview shows the correct eye. If they're swapped, go back and press **Swap**. Use the rotation buttons to turn each picture upright.
 
-Shows the left eye feed and settings only.
+Press **Finish** at the end of setup.
 
-### `Both eyes`
+## Step 3: Calibrate your eyes
 
-Shows both eyes' feed and settings.
+Put on your headset and check your camera feeds on the **Tracking** page.
 
-### `Camera Address`
+Press **Start Calibration**. With NEXT, follow the dots in your headset to run Smart Calib. If it doesn't open, check that your VR runtime is running and **Use SteamVR overlay for calibration** is on under **Settings → Advanced settings**.
 
-This is where you enter the IP address of your camera.
-Alternatively, it can be used to put the cam number for wired cameras or pass in a video file.
+<ImageCard :options="image_settings.eyetrack_vr_030_tracking"/>
 
-### `Tracking Mode`
+After calibration, open the **EyeTrackVR** tab in the SteamVR dashboard and turn on **Gaze marker**. Look around and check that the ring follows your gaze.
 
-This changes the GUI to the tracking mode where it outputs values.
+You can also use **Preview in Headset** under **Algorithms → Eye preview**.
 
-### `Cropping Mode`
-
-This is where you will crop out your eye.
-
-### `Threshold`
-
-This is used to cut out things that aren't dark like your pupil.
-
-### `Rotation`
-
-For our method to work best, you want your eye to be level.
-Use this slider to adjust it to where that is the case.
-
-### `Restart Calibration`
-
-This will start a calibration mode for your eye where you look to all extremes.
-
-### `Recenter Eye`
-
-This will recenter your eye to whatever point you are looking at.
-
-## Step 4: Adding your cameras to the software and configuring them
-
-### Wireless configuration
-
-Power your ESPs and find what the IP address is for your right eye. This can be done by opening both Cameras in a browser and then holding your finger over your right eye camera.
-
-Copy that IP address and then close the browser tab with it open.
-
-Enter that IP address into the app's `Camera Address` field.
-
-Press the `Save and Restart Tracking` button.
-
-### Wired configuration (Reccomended for wired headsets)
-
-
-Find your ESPs in Device Manager and figure out their COM port numbers, e.g. ``COM4``.
-
-Enter that COM port number into the app's `Camera Address` field.
-
-Press the `Save and Restart Tracking` button.
-
-### Setting up ROI
-
-Don't see your camera feed? That's because an ROI hasn't been set yet.
-<ImageCard :options="image_settings.eyetrack_vr_guide_four"/>
-
-Now press the `Cropping Mode` button.
-You should see a feed of your camera.
-
-Put your headset on and use an application to see your desktop. (Virtual desktop, SteamVR desktop, etc.)
-
-You should see something like this:
-<ImageCard :options="image_settings.eyetrack_vr_guide_five"/>
-
-Now, draw a rectangle that selects your eye.
-
-A good example of an ROI
-<ImageCard :options="image_settings.eyetrack_vr_guide_six"/>
-
-Head back over to the `Tracking mode`.
-
-We will now adjust our rotation by moving the `Rotation` slider.
-
-From this:
-<ImageCard :options="image_settings.eyetrack_vr_guide_seven"/>
-
-To this:
-<ImageCard :options="image_settings.eyetrack_vr_guide_eight"/>
-
-Now we will adjust our threshold.
-
-Continuing with your headset on, move the slider all the way up.
-start slowly backing it off until mainly only your pupil is being visualized in the threshold viewer.
-
-Example of a threshold being too low:
-<ImageCard :options="image_settings.eyetrack_vr_guide_nine"/>
-
-Example of too high of a threshold:
-<ImageCard :options="image_settings.eyetrack_vr_guide_ten"/>
-
-Example of a good threshold:
-<ImageCard :options="image_settings.eyetrack_vr_guide_eleven"/>
-
-Repeat everything in this step for your left eye.
-
-## Step 5: Calibrating your eyes
-
-Once your eye is trackable by the software we need to calibrate it.
-
-Press the `Restart Calibration` button and look around.
-The important part is that you look to all extremes, all the way up, left, etc.
-Once you have done so, wait for the `Mode` to say `Tracking`
-
-The next step is to center your eye.
-
-Look straight forward and press the `Recenter Eye` button.
-
-Your eye is now fully calibrated.
-
-Repeat for your other eye.
-
-<Alerts :options="alerts.eyetrack_vr_guide_two">
-    <template v-slot:content>
-        <p>
-           To best center both eyes, look at one spot and hit the 'Recenter Eye' button for each eye without moving your eyes.
-        </p>
-    </template>
-</Alerts>
+<ImageCard :options="image_settings.eyetrack_vr_030_algorithms"/>
