@@ -126,7 +126,7 @@ export default {
               amount: () => this.tracker,
               cost: 0,
               costAll: () => this.tracker * 0,
-              links: '<a href="https://docs.eyetrackvr.dev/getting_started/led_safety">IR LED Safety<a/> If you already have safe IR LED hardware and know what you are doing.'
+              links: '<a href="https://docs.eyetrackvr.dev/getting_started/led_safety">IR LED Safety</a> If you already have safe IR LED hardware and know what you are doing.'
             },
             {
               name: '★ Official V5 Pro No-Solder',

@@ -81,7 +81,7 @@ Our default configuration is designed to stay well below international safety th
 <Alerts :options="alerts.led_power_warning">
   <template v-slot:content>
     <p>
-      Use only <ins class="text-red-400 dark:text-red-500">non-focused</ins> LEDs, and ensure total output is <strong>4 mW/sr or less</strong>.
+      Use only <ins class="text-red-400 dark:text-red-500">non-focused</ins> LEDs, and ensure total output is <strong>below 5 mW/sr</strong>.
     </p>
   </template>
 </Alerts>
