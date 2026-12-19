@@ -3,11 +3,28 @@ import { ThemeSettings } from '../../src/custom/theme'
 import { inBrowser, useData } from 'vitepress'
 import DefaultTheme from 'vitepress/theme'
 import '../../src/styles/imports.css'
-import { h, watchEffect } from 'vue'
+import { h, onMounted, watch, watchEffect } from 'vue'
 
 /**
- * Two-tone wordmark, matching the eyetrackvr.dev brand: "EyeTrack" in the
- * surrounding text colour and "VR" in the #b5a0ee accent.
+ * The light/dark choice is shared with the landing page (eyetrackvr.dev)
+ * through an `etvr-theme` cookie on the parent domain; its script.js reads and
+ * writes the same cookie. Reading it on first paint happens in a head script,
+ * see `headTags` in ../seo.js.
+ */
+const THEME_COOKIE = 'etvr-theme'
+
+const readSharedTheme = () =>
+    document.cookie.match(/(?:^|; )etvr-theme=(dark|light)/)?.[1]
+
+const writeSharedTheme = (theme: 'dark' | 'light') => {
+    const domain = /(^|\.)eyetrackvr\.dev$/.test(location.hostname) ? '; domain=eyetrackvr.dev' : ''
+    const secure = location.protocol === 'https:' ? '; secure' : ''
+    document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=31536000; samesite=lax${domain}${secure}`
+}
+
+/**
+ * Two-tone wordmark: "EyeTrack" in the surrounding text colour and "VR" in the
+ * brand purple (see `.brand-vr` in theme.css).
  *
  * VitePress interpolates `themeConfig.siteTitle` as plain text, so the
  * wordmark is injected through the layout's `nav-bar-title-after` slot and
@@ -20,111 +37,32 @@ const ETVRWordmark = () =>
         ' Docs'
     ])
 
-/**
- * Pointer highlight for the "frosted" controls, ported from the landing page's
- * script.js: a small radial gradient follows the cursor inside the surface via
- * --pointer-x / --pointer-y. Delegated from the document so it keeps working
- * after client-side navigation, and skipped for touch and reduced motion.
- */
-function setupFrostedGlow() {
-    const FROSTED = '.VPButton.alt, .VPSocialLink'
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let frame = 0
-
-    const surfaceOf = (target: EventTarget | null) =>
-        target instanceof Element ? target.closest<HTMLElement>(FROSTED) : null
-
-    document.addEventListener('pointermove', (event) => {
-        const surface = surfaceOf(event.target)
-        if (!surface || event.pointerType === 'touch' || reducedMotion.matches) {
-            return
-        }
-        const bounds = surface.getBoundingClientRect()
-        cancelAnimationFrame(frame)
-        frame = requestAnimationFrame(() => {
-            surface.style.setProperty('--pointer-x', `${event.clientX - bounds.left}px`)
-            surface.style.setProperty('--pointer-y', `${event.clientY - bounds.top}px`)
-        })
-    })
-
-    document.addEventListener('pointerout', (event) => {
-        const surface = surfaceOf(event.target)
-        if (!surface || surface.contains(event.relatedTarget as Node)) {
-            return
-        }
-        surface.style.removeProperty('--pointer-x')
-        surface.style.removeProperty('--pointer-y')
-    })
-}
-
-/**
- * The home page's ambient light leans toward the cursor, easing in and out so
- * it feels alive rather than attached. Ported from the landing page's
- * script.js. It only writes --glow-x / --glow-y on <html>; the CSS in
- * src/styles/theme.css does the rest and only on the home page, so documentation
- * pages never pay for it.
- */
-function setupBloom() {
-    if (!window.matchMedia('(pointer: fine)').matches) {
-        return
-    }
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const root = document.documentElement
-    const reach = 90
-    let targetX = 0
-    let targetY = 0
-    let x = 0
-    let y = 0
-    let x2 = 0
-    let y2 = 0
-    let frame = 0
-
-    const settle = () => {
-        x += (targetX - x) * 0.04
-        y += (targetY - y) * 0.04
-        // A second light trails the first the other way, more slowly, so the
-        // response has two speeds.
-        x2 += (-targetX * 0.6 - x2) * 0.015
-        y2 += (-targetY * 0.6 - y2) * 0.015
-        root.style.setProperty('--glow-x', `${x.toFixed(1)}px`)
-        root.style.setProperty('--glow-y', `${y.toFixed(1)}px`)
-        root.style.setProperty('--glow2-x', `${x2.toFixed(1)}px`)
-        root.style.setProperty('--glow2-y', `${y2.toFixed(1)}px`)
-        const unsettled =
-            Math.abs(targetX - x) +
-            Math.abs(targetY - y) +
-            Math.abs(-targetX * 0.6 - x2) +
-            Math.abs(-targetY * 0.6 - y2)
-        frame = unsettled > 0.1 ? requestAnimationFrame(settle) : 0
-    }
-
-    window.addEventListener('pointermove', (event) => {
-        if (reducedMotion.matches || !document.querySelector('.VPHome')) {
-            return
-        }
-        targetX = (event.clientX / window.innerWidth - 0.5) * 2 * reach
-        targetY = (event.clientY / window.innerHeight - 0.5) * 2 * reach
-        if (!frame) {
-            frame = requestAnimationFrame(settle)
-        }
-    })
-}
-
 const CustomTheme = {
     ...DefaultTheme,
-    enhanceApp(ctx) {
-        DefaultTheme.enhanceApp?.(ctx)
-        if (inBrowser) {
-            setupFrostedGlow()
-            setupBloom()
-        }
-    },
+
     setup() {
-        const { lang } = useData()
+        const { lang, isDark } = useData()
         watchEffect(() => {
             if (inBrowser) {
                 document.cookie = `nf_lang=${lang.value}; expires=Mon, 1 Jan 2024 00:00:00 UTC; path=/`
             }
+        })
+        // Only a change made here is written, so a first visit does not
+        // overwrite a choice made on the landing page.
+        watch(isDark, (dark) => {
+            if (inBrowser) writeSharedTheme(dark ? 'dark' : 'light')
+        })
+        // Coming back to this page (back button, or another tab) after
+        // switching on the landing page: follow that choice.
+        onMounted(() => {
+            const follow = () => {
+                const theme = readSharedTheme()
+                if (theme) isDark.value = theme === 'dark'
+            }
+            window.addEventListener('pageshow', follow)
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) follow()
+            })
         })
     },
     Layout: () =>

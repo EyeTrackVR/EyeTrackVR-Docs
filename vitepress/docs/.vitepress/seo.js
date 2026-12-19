@@ -32,8 +32,9 @@ export const SITE = {
     'Official EyeTrackVR documentation: build an open-source, affordable VR eye tracker for VRChat, social VR and PCVR. Works with nearly all headsets.',
   locale: 'en_US',
   lang: 'en',
-  ogImage: '/og-image.png',
-  logo: '/logo_no_bg.png',
+  // Small square mark for link previews, see scripts/make_og_image.py.
+  ogImage: '/og-mark.png',
+  logo: '/og-mark.png',
   twitter: '@EyeTrackVR',
   sameAs: [
     'https://github.com/EyeTrackVR',
@@ -179,19 +180,29 @@ function faqPage() {
 
 /** Sitewide <head> additions: icons, theme colour, third-party preconnects. */
 export const headTags = [
-  ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo_no_bg.svg' }],
+  ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo_tile.svg' }],
   ['link', { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' }],
   ['link', { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' }],
   ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' }],
   ['link', { rel: 'manifest', href: '/site.webmanifest' }],
   ['link', { rel: 'mask-icon', href: '/safari-pinned-tab.svg', color: '#b5a0ee' }],
   ['meta', { name: 'msapplication-config', content: '/browserconfig.xml' }],
-  ['meta', { name: 'theme-color', content: '#09090c' }],
+  // The paper colour from theme.css; also the stripe on Discord embeds.
+  ['meta', { name: 'theme-color', content: '#faf9f7' }],
   ['meta', { name: 'color-scheme', content: 'light dark' }],
   // The intro page embeds a Discord banner and the contact page iframes the
   // Discord widget; resolving those hosts early keeps LCP off the third party.
   ['link', { rel: 'preconnect', href: 'https://discord.com', crossorigin: '' }],
   ['link', { rel: 'dns-prefetch', href: 'https://cdn.discordapp.com' }],
+  // The light/dark choice is shared with the landing page (eyetrackvr.dev)
+  // through an `etvr-theme` cookie on the parent domain. Copy it into the key
+  // VitePress reads, before VitePress' own script (appended after these tags)
+  // applies the theme. The cookie is written in .vitepress/theme/index.ts.
+  [
+    'script',
+    {},
+    `try{var m=document.cookie.match(/(?:^|; )etvr-theme=(dark|light)/);if(m)localStorage.setItem('vitepress-theme-appearance',m[1])}catch(e){}`,
+  ],
 ]
 
 /**
@@ -223,14 +234,16 @@ export function transformHead({ pageData }) {
     ['meta', { property: 'og:title', content: ogTitle }],
     ['meta', { property: 'og:description', content: description }],
     ['meta', { property: 'og:image', content: image }],
-    ['meta', { property: 'og:image:width', content: '1200' }],
-    ['meta', { property: 'og:image:height', content: '480' }],
-    ['meta', { property: 'og:image:alt', content: `EyeTrackVR: ${SITE.tagline}` }],
-    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ['meta', { property: 'og:image:width', content: '512' }],
+    ['meta', { property: 'og:image:height', content: '512' }],
+    ['meta', { property: 'og:image:alt', content: 'EyeTrackVR logo' }],
+    // `summary` (not `summary_large_image`): a compact card with the logo as a
+    // thumbnail beside the title and description, instead of a wide banner.
+    ['meta', { name: 'twitter:card', content: 'summary' }],
     ['meta', { name: 'twitter:title', content: ogTitle }],
     ['meta', { name: 'twitter:description', content: description }],
     ['meta', { name: 'twitter:image', content: image }],
-    ['meta', { name: 'twitter:image:alt', content: `EyeTrackVR: ${SITE.tagline}` }],
+    ['meta', { name: 'twitter:image:alt', content: 'EyeTrackVR logo' }],
     ['meta', { name: 'format-detection', content: 'telephone=no' }],
   ]
 

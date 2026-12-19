@@ -576,6 +576,18 @@ const image_settings = {
     alt: "## Open the ini/userconfig.ini file",
     max_width: "max-width: 500px;",
   },
+  eyetrack_vr_030_camera_setup: {
+    url: "/imgs/etvrApp/eyetrackvr-0.3-camera-setup.png",
+    alt: "Connect your cameras step in the setup wizard",
+  },
+  eyetrack_vr_030_tracking: {
+    url: "/imgs/etvrApp/eyetrackvr-0.3-tracking.png",
+    alt: "Start Calibration on the Tracking page",
+  },
+  eyetrack_vr_030_algorithms: {
+    url: "/imgs/etvrApp/eyetrackvr-0.3-algorithms.png",
+    alt: "Preview in Headset under Algorithms",
+  },
   eyetrack_vr_guide_one: {
     url: "/imgs/etvrApp/olwRFYI.png",
     alt: "EyeTrackVR documentation screenshot",
