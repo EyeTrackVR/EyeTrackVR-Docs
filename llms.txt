@@ -31,7 +31,7 @@ Community: https://discord.gg/kkXYbVykZX
 ## Getting Started
 
 - [Introduction and Getting Started](https://docs.eyetrackvr.dev/getting_started/intro): What EyeTrackVR is, how the open-source VR eye tracking platform sends eye data over OSC, which headsets work, and the six steps to your first build.
-- [IR LED Eye Safety](https://docs.eyetrackvr.dev/getting_started/led_safety): Near-eye infrared safety for EyeTrackVR: ICNIRP and IEC 62471 limits, 850 nm emitter output numbers, and the rules for safe DIY LED kits.
+- [IR LED Eye Safety](https://docs.eyetrackvr.dev/getting_started/led_safety): Near-eye infrared safety for EyeTrackVR: ICNIRP exposure limits, 850 nm emitter output numbers, and the rules for safe DIY LED kits.
 
 ## Headset Guides
 
