@@ -2,69 +2,24 @@
 import { withBase } from 'vitepress'
 
 /* The landing page. Plain content, in the order a newcomer needs it:
- * what this is, how it works, the build step by step, the usual first questions.
+ * what this is, how it works, and the usual first questions.
  * Edit the lists below to change the page; styling lives at the bottom. */
 
 const how = [
   {
+    icon: 'camera',
     title: 'Cameras watch your eyes',
     text: 'A small camera for each eye sits inside the headset, lit by low-power infrared LEDs.',
   },
   {
+    icon: 'device-desktop',
     title: 'Your PC does the tracking',
-    text: 'The cameras stream over USB or Wi-Fi to the EyeTrackVR app, which works out where you are looking and how open your eyes are.',
+    text: 'The EyeTrackVR app receives video over USB or Wi-Fi and tracks your gaze and eyelid movement.',
   },
   {
-    title: 'Your avatar looks where you look',
+    icon: 'device-vision-pro',
+    title: 'Your avatar follows your gaze',
     text: 'The app sends the result over OSC to VRChat, or anything else that speaks OSC.',
-  },
-]
-
-const build = [
-  {
-    title: 'Parts list',
-    text: 'What to buy, and whether to go wired or wireless.',
-    link: '/how_to_build/part_list',
-  },
-  {
-    title: '3D printed mounts',
-    text: 'Find a mount for your headset.',
-    link: '/how_to_build/3d_printed_mounts',
-  },
-  {
-    title: 'Prepare the cameras',
-    text: 'Remove the IR filter so the cameras can see infrared.',
-    link: '/how_to_build/preparing_cameras',
-  },
-  {
-    title: 'Prepare the XIAO ESP32',
-    text: 'Attach the camera and antenna to each board.',
-    link: '/how_to_build/preparing_xiao',
-  },
-  {
-    title: 'Set up the IR LEDs',
-    text: 'Pick the LED guide that matches your kit.',
-    link: '/how_to_build/led_setup',
-  },
-  {
-    title: 'Flash the firmware',
-    text: 'Load the firmware onto each board with the flashing tool.',
-    link: '/firmware_guide/flashing_tool',
-  },
-  {
-    title: 'Assemble the tracker',
-    text: 'Fit everything into the mount and wire it up. This guide is still being written.',
-    link: '/how_to_build/v4_full_build',
-  },
-  {
-    title: 'Set up the app',
-    text: 'Install the app and calibrate it for your eyes.',
-    link: '/software_guide/eyetrackvr_app_guide',
-  },
-  {
-    title: 'Set up your avatar',
-    text: 'Get a VRChat avatar ready for eye tracking.',
-    link: '/misc/vrc_avatar_setup',
   },
 ]
 
@@ -89,7 +44,7 @@ const questions = [
   },
   {
     q: 'Where do my eye images go?',
-    a: 'Nowhere. The app runs on your own PC and collects no data.',
+    a: 'The app runs on your own PC and collects no data by default.',
   },
 ]
 </script>
@@ -98,15 +53,20 @@ const questions = [
   <div class="etvr-home">
     <section class="hero">
       <div class="hero-text">
-        <h1>Build your own eye tracking for VR.</h1>
+        <h1>Build your own<br><span>VR eye tracker.</span></h1>
         <p class="lede">
-          EyeTrackVR is an open-source eye tracker you build yourself. A small
-          camera for each eye fits inside your headset, so your avatar's eyes
-          move with yours in VRChat and other social VR apps.
+          Add eye tracking to your headset with two small cameras.
+          Follow the guides from choosing parts to seeing your avatar move with you.
         </p>
         <div class="actions">
-          <a class="btn primary" :href="withBase('/getting_started/intro')">Start with the introduction</a>
-          <a class="btn" :href="withBase('/how_to_build/part_list')">See the parts list</a>
+          <a class="btn primary" :href="withBase('/getting_started/intro')">
+            <svg aria-hidden="true"><use :href="withBase('/home-icons.svg#book-2')" /></svg>
+            Get started
+          </a>
+          <a class="btn" :href="withBase('/how_to_build/part_list')">
+            <svg aria-hidden="true"><use :href="withBase('/home-icons.svg#cpu')" /></svg>
+            Parts list
+          </a>
         </div>
       </div>
       <figure class="hero-photo">
@@ -122,34 +82,17 @@ const questions = [
     <section aria-labelledby="how">
       <h2 id="how">How it works</h2>
       <ol class="how">
-        <li v-for="(step, i) in how" :key="step.title">
-          <span class="num" aria-hidden="true">{{ i + 1 }}</span>
+        <li v-for="step in how" :key="step.title">
+          <svg aria-hidden="true"><use :href="withBase('/home-icons.svg#' + step.icon)" /></svg>
           <h3>{{ step.title }}</h3>
           <p>{{ step.text }}</p>
         </li>
       </ol>
     </section>
 
-    <section aria-labelledby="build">
-      <div class="section-head">
-        <h2 id="build">The build, step by step</h2>
-        <p>Nine guides, from ordering parts to a working tracker.</p>
-      </div>
-      <ol class="build">
-        <li v-for="(step, i) in build" :key="step.link">
-          <a :href="withBase(step.link)">
-            <span class="num" aria-hidden="true">{{ i + 1 }}</span>
-            <span class="body">
-              <span class="title">{{ step.title }}</span>
-              <span class="text">{{ step.text }}</span>
-            </span>
-          </a>
-        </li>
-      </ol>
-    </section>
-
     <section aria-labelledby="questions">
       <div class="section-head">
+        <p class="eyebrow">Common questions</p>
         <h2 id="questions">Before you start</h2>
         <p>More answers in the <a :href="withBase('/misc/faq')">FAQ</a>.</p>
       </div>
@@ -166,15 +109,22 @@ const questions = [
 
     <section class="community" aria-labelledby="community">
       <div>
-        <h2 id="community">Stuck, or want to show off your build?</h2>
+        <p class="eyebrow">Community</p>
+        <h2 id="community">Meet other builders.</h2>
         <p>
           Builders help each other out on Discord. The hardware, firmware and
           app are all on GitHub.
         </p>
       </div>
       <div class="actions">
-        <a class="btn" href="https://discord.gg/kkXYbVykZX" target="_blank" rel="noreferrer">Join the Discord</a>
-        <a class="btn" href="https://github.com/EyeTrackVR" target="_blank" rel="noreferrer">Browse the source</a>
+        <a class="btn primary" href="https://discord.gg/kkXYbVykZX" target="_blank" rel="noreferrer">
+          <svg aria-hidden="true"><use :href="withBase('/home-icons.svg#brand-discord')" /></svg>
+          Join Discord
+        </a>
+        <a class="btn" href="https://github.com/EyeTrackVR" target="_blank" rel="noreferrer">
+          <svg aria-hidden="true"><use :href="withBase('/home-icons.svg#brand-github')" /></svg>
+          View source
+        </a>
       </div>
     </section>
   </div>
@@ -213,10 +163,25 @@ h1 {
   text-wrap: balance;
 }
 
+h1 span {
+  color: var(--etvr-accent);
+}
+
+svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 h2 {
   margin: 0;
-  font-size: 28px;
-  line-height: 1.2;
+  font-size: clamp(30px, 3.5vw, 40px);
+  line-height: 1.1;
   font-weight: 700;
   letter-spacing: -0.015em;
 }
@@ -240,12 +205,21 @@ p {
   color: var(--vp-c-text-2);
 }
 
+.eyebrow {
+  margin-bottom: 12px;
+  color: var(--etvr-accent);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 .section-head {
   max-width: 40em;
   margin-bottom: 28px;
 }
 
-.section-head p {
+.section-head h2 + p {
   margin-top: 8px;
   font-size: 17px;
   line-height: 1.6;
@@ -289,6 +263,8 @@ p {
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 9px;
   min-height: 46px;
   padding: 0 20px;
   border: 1px solid var(--vp-c-border);
@@ -317,17 +293,26 @@ p {
 
 /* ------------------------------------------------------------ how it works */
 
-.how,
-.build {
+.how {
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-.how {
   display: grid;
   gap: 28px;
   margin-top: 28px;
+}
+
+.how li {
+  padding: 24px;
+  background: var(--vp-c-bg-alt);
+  border-radius: 16px;
+}
+
+.how svg {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 18px;
+  color: var(--etvr-accent);
 }
 
 .how p {
@@ -337,74 +322,17 @@ p {
   color: var(--vp-c-text-2);
 }
 
-.num {
-  font-family: var(--vp-font-family-mono);
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--vp-c-text-3);
-}
-
-.how .num {
-  display: block;
-  margin-bottom: 8px;
-}
-
-/* --------------------------------------------------------------- the build */
-
-.build {
-  display: grid;
-  column-gap: 40px;
-}
-
-.build li {
-  border-top: 1px solid var(--vp-c-divider);
-}
-
-.build a {
-  display: flex;
-  gap: 16px;
-  align-items: baseline;
-  padding: 16px 8px;
-  margin: 0 -8px;
-  border-radius: 8px;
-  color: inherit;
-  text-decoration: none;
-  transition: background-color 0.15s;
-}
-
-.build a:hover {
-  background-color: var(--vp-c-bg-alt);
-}
-
-.build .num {
-  flex: none;
-  width: 1.2em;
-}
-
-.build .body {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.build .title {
-  font-size: 17px;
-  font-weight: 600;
-  color: var(--vp-c-brand-1);
-}
-
-.build .text {
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--vp-c-text-2);
-}
-
 /* --------------------------------------------------------------- questions */
 
 .questions {
   display: grid;
-  gap: 28px 48px;
+  column-gap: 48px;
   margin: 0;
+}
+
+.questions > div {
+  border-top: 1px solid var(--vp-c-divider);
+  padding-block: 24px;
 }
 
 .questions dt {
@@ -422,12 +350,16 @@ p {
 /* --------------------------------------------------------------- community */
 
 .community {
+  background: var(--vp-c-bg-alt);
+  padding: clamp(24px, 4vw, 44px);
+  border: 0;
+  border-radius: 18px;
   display: grid;
   gap: 8px;
   align-items: center;
 }
 
-.community p {
+.community h2 + p {
   margin-top: 8px;
   max-width: 36em;
   font-size: 17px;
@@ -444,7 +376,7 @@ p {
 @media (min-width: 720px) {
   .how {
     grid-template-columns: repeat(3, 1fr);
-    gap: 40px;
+    gap: 20px;
   }
 
   .questions {
@@ -462,16 +394,9 @@ p {
   }
 
   section.hero {
-    grid-template-columns: 1.1fr 0.9fr;
-    gap: 64px;
+    grid-template-columns: 1fr 1.12fr;
+    gap: 44px;
     padding: 72px 0 96px;
-  }
-
-  /* Read down the first column, then the second: 1-5 left, 6-9 right. */
-  .build {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(5, auto);
-    grid-auto-flow: column;
   }
 
   .community {
@@ -481,6 +406,29 @@ p {
 
   .community .actions {
     margin-top: 0;
+  }
+}
+@media (max-width: 580px) {
+  .btn {
+    flex: 1 0 auto;
+    padding-inline: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-text, .hero-photo {
+    animation: arrive 0.55s ease-out backwards;
+  }
+
+  .hero-photo {
+    animation-delay: 0.12s;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
 }
 </style>
